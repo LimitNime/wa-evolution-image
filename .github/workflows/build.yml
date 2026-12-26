@@ -1,0 +1,31 @@
+name: Build Evolution 2.3.8
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Lowercase owner
+        id: vars
+        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Evolution 2.3.8
+        uses: docker/build-push-action@v6
+        with:
+          context: https://github.com/evolution-foundation/evolution-api.git#2.3.8
+          push: true
+          tags: ghcr.io/${{ steps.vars.outputs.owner }}/evolution-api:2.3.8
